@@ -1,0 +1,23 @@
+{
+  "name": "boli-bmd",
+  "version": "1.1.0",
+  "description": "BOLI BMD (Barcode Online Layanan Inventaris Barang Milik Daerah) - Scan cepat, aset tercatat, pengawasan lebih akurat.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "netlify:dev": "netlify dev"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.0.0"
+  },
+  "keywords": [
+    "inventory",
+    "asset",
+    "barcode",
+    "government",
+    "bmd"
+  ],
+  "author": "",
+  "license": "MIT"
+}

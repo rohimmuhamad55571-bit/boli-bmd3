@@ -1,0 +1,73 @@
+{
+  "lastAssetId": 2,
+  "lastScanLogId": 3,
+  "assets": [
+    {
+      "id": 1,
+      "barcode_value": "ASET-2026-000001",
+      "asset_code": "02.06.01.01.001",
+      "register_number": "REG-001",
+      "name": "Laptop Inventaris Sekretariat",
+      "category": "Peralatan dan Mesin",
+      "brand_model": "Lenovo ThinkPad",
+      "acquisition_date": "2025-03-12",
+      "acquisition_value": 14500000,
+      "source": "APBD",
+      "opd": "Sekretariat Daerah",
+      "location": "Kantor Bupati",
+      "room": "Subbag Umum",
+      "responsible_person": "Pengurus Barang",
+      "condition": "Baik",
+      "status": "Digunakan",
+      "notes": "Contoh data awal.",
+      "photo_url": "",
+      "created_at": "2026-06-30T07:46:37.497Z",
+      "updated_at": "2026-06-30T07:46:37.497Z"
+    },
+    {
+      "id": 2,
+      "barcode_value": "ASET-2026-000002",
+      "asset_code": "02.02.01.04.003",
+      "register_number": "REG-002",
+      "name": "Printer Pelayanan Publik",
+      "category": "Peralatan dan Mesin",
+      "brand_model": "Epson L3210",
+      "acquisition_date": "2024-11-01",
+      "acquisition_value": 2800000,
+      "source": "APBD",
+      "opd": "Dinas Pelayanan Terpadu",
+      "location": "Mall Pelayanan Publik",
+      "room": "Loket 1",
+      "responsible_person": "Admin Loket",
+      "condition": "Rusak Ringan",
+      "status": "Digunakan",
+      "notes": "Perlu servis ringan.",
+      "photo_url": "",
+      "created_at": "2026-06-30T07:46:37.497Z",
+      "updated_at": "2026-06-30T07:46:37.497Z"
+    }
+  ],
+  "scanLogs": [
+    {
+      "id": 1,
+      "asset_id": 2,
+      "barcode_value": "ASET-2026-000002",
+      "action": "IDENTIFY",
+      "scanned_at": "2026-06-30T08:04:39.475Z"
+    },
+    {
+      "id": 2,
+      "asset_id": 2,
+      "barcode_value": "ASET-2026-000002",
+      "action": "IDENTIFY",
+      "scanned_at": "2026-07-01T02:20:12.576Z"
+    },
+    {
+      "id": 3,
+      "asset_id": 1,
+      "barcode_value": "ASET-2026-000001",
+      "action": "IDENTIFY",
+      "scanned_at": "2026-07-01T02:20:20.752Z"
+    }
+  ]
+}

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="BOLI BMD (Barcode Online Layanan Inventaris Barang Milik Daerah) — Scan cepat, aset tercatat, pengawasan lebih akurat." />
+  <meta name="theme-color" content="#0d2415" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BOLI BMD (Barcode Online Layanan Inventaris Barang Milik Daerah)</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <!-- ═══ Mobile Top Bar ═══ -->
+  <header class="mobile-topbar">
+    <div class="brand-mark">BOLI</div>
+    <span class="mobile-topbar-title">BOLI BMD</span>
+    <button id="hamburgerBtn" class="hamburger-btn" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ═══ Sidebar Overlay ═══ -->
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+  <!-- ═══ Sidebar ═══ -->
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">BOLI</div>
+      <div>
+        <strong>BOLI BMD</strong>
+        <span>Layanan Inventaris BMD</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-target="dashboard-section">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-2px;margin-right:8px"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-target="asset-section">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-2px;margin-right:8px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Data Aset
+      </button>
+      <button class="nav-item" data-target="scan-section">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-2px;margin-right:8px"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+        Scan Barcode / QR
+      </button>
+      <button class="nav-item" data-target="label-section">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-2px;margin-right:8px"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+        Cetak Label
+      </button>
+    </nav>
+
+    <div class="sidebar-note">
+      <strong>Catatan</strong>
+      <p>Versi awal ini memakai SQLite lokal. Cocok untuk demo inovasi, prototipe OPD, atau bahan presentasi.</p>
+    </div>
+  </aside>
+
+  <!-- ═══ Main Content ═══ -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>BOLI BMD</h1>
+        <p style="font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px;">Barcode Online Layanan Inventaris Barang Milik Daerah</p>
+        <p style="color: var(--primary); font-weight: 650; font-size: 13.5px;">Scan cepat, aset tercatat, pengawasan lebih akurat.</p>
+      </div>
+      <button id="refreshBtn" class="btn secondary">Refresh</button>
+    </header>
+
+    <!-- ── Dashboard ── -->
+    <section id="dashboard-section" class="page-section active-section">
+      <div class="cards">
+        <article class="stat-card">
+          <span>Total Aset</span>
+          <strong id="totalAssets">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Total Nilai Perolehan</span>
+          <strong id="totalValue">Rp0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Aset Baik</span>
+          <strong id="goodAssets">0</strong>
+        </article>
+        <article class="stat-card warning">
+          <span>Rusak / Perlu Cek</span>
+          <strong id="badAssets">0</strong>
+        </article>
+      </div>
+
+      <div class="grid two">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Status Kondisi</h2>
+          </div>
+          <div id="conditionBreakdown" class="breakdown"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Aset Terbaru</h2>
+          </div>
+          <div id="recentAssets" class="recent-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Data Aset ── -->
+    <section id="asset-section" class="page-section">
+      <div class="grid form-layout">
+        <div class="left-col">
+          <form id="assetForm" class="panel form-panel">
+            <div class="panel-header">
+              <h2 id="formTitle">Tambah Aset</h2>
+              <button type="button" id="resetFormBtn" class="btn secondary small">Reset</button>
+            </div>
+
+            <input type="hidden" id="assetId" />
+
+            <div class="form-grid">
+              <label>
+                Kode Barang <small>wajib</small>
+                <input id="assetCode" required placeholder="Contoh: 02.06.01.01.001" />
+              </label>
+              <label>
+                Nomor Register
+                <input id="registerNumber" placeholder="Contoh: REG-001" />
+              </label>
+              <label class="wide">
+                Nama Aset <small>wajib</small>
+                <input id="assetName" required placeholder="Contoh: Laptop Inventaris" />
+              </label>
+              <label>
+                Kategori
+                <input id="category" placeholder="Peralatan dan Mesin" />
+              </label>
+              <label>
+                Merek / Model
+                <input id="brandModel" placeholder="Lenovo ThinkPad" />
+              </label>
+              <label>
+                Tanggal Perolehan
+                <input id="acquisitionDate" type="date" />
+              </label>
+              <label>
+                Nilai Perolehan
+                <input id="acquisitionValue" type="number" min="0" placeholder="14500000" />
+              </label>
+              <label>
+                Sumber Perolehan
+                <input id="source" placeholder="APBD / Hibah / BOS / DAK" />
+              </label>
+              <label>
+                OPD / Unit <small>wajib</small>
+                <input id="opd" required placeholder="Dinas / Badan / Kecamatan" />
+              </label>
+              <label>
+                Lokasi <small>wajib</small>
+                <input id="location" required placeholder="Gedung / Kantor / Sekolah" />
+              </label>
+              <label>
+                Ruangan
+                <input id="room" placeholder="Ruang Sekretariat" />
+              </label>
+              <label>
+                Penanggung Jawab
+                <input id="responsiblePerson" placeholder="Nama pengurus / pengguna barang" />
+              </label>
+              <label>
+                Kondisi
+                <select id="condition">
+                  <option>Baik</option>
+                  <option>Rusak Ringan</option>
+                  <option>Rusak Berat</option>
+                  <option>Hilang</option>
+                  <option>Perlu Verifikasi</option>
+                </select>
+              </label>
+              <label>
+                Status Penggunaan
+                <select id="status">
+                  <option>Digunakan</option>
+                  <option>Idle</option>
+                  <option>Dipinjamkan</option>
+                  <option>Disewakan</option>
+                  <option>Dalam Pemeliharaan</option>
+                  <option>Diusulkan Hapus</option>
+                </select>
+              </label>
+              <label class="wide">
+                URL Foto / Dokumentasi
+                <input id="photoUrl" placeholder="Opsional: tautan foto aset" />
+              </label>
+              <label class="wide">
+                Catatan
+                <textarea id="notes" rows="3" placeholder="Catatan hasil inventarisasi, kondisi fisik, atau keterangan lainnya"></textarea>
+              </label>
+            </div>
+
+            <button class="btn primary" type="submit">Simpan Aset</button>
+          </form>
+
+          <!-- ── Excel / CSV Panel ── -->
+          <div class="panel csv-panel" style="margin-top: 16px;">
+            <div class="panel-header">
+              <h2>Impor / Ekspor Excel & CSV</h2>
+              <p>Kelola data aset dalam jumlah banyak sekaligus via Excel atau CSV.</p>
+            </div>
+            <div class="csv-actions" style="display: grid; gap: 12px;">
+              <div class="csv-import-box" style="border: 2.5px dashed var(--line); padding: 16px; border-radius: var(--radius-sm); text-align: center; background: #fafcfb;">
+                <p style="margin: 0 0 10px; font-weight: 650; font-size: 13px;">Impor Excel / CSV</p>
+                <input type="file" id="importFileInput" accept=".csv, .xlsx, .xls" style="display: none;" />
+                <button type="button" class="btn secondary small" onclick="document.getElementById('importFileInput').click()" style="width: 100%; margin-bottom: 8px;">Pilih File Excel / CSV</button>
+                <span id="importFileName" style="font-size: 11.5px; color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 8px;">Belum ada file dipilih</span>
+                <button type="button" id="processImportBtn" class="btn primary small" style="width: 100%; display: none;">Proses Impor</button>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button type="button" id="downloadExcelTemplateBtn" class="btn secondary small" style="font-size: 10.5px; padding: 8px 4px;">Templat Excel</button>
+                <button type="button" id="downloadCsvTemplateBtn" class="btn secondary small" style="font-size: 10.5px; padding: 8px 4px;">Templat CSV</button>
+                <button type="button" id="exportExcelBtn" class="btn secondary small" style="font-size: 10.5px; padding: 8px 4px;">Ekspor Excel</button>
+                <button type="button" id="exportCsvBtn" class="btn secondary small" style="font-size: 10.5px; padding: 8px 4px;">Ekspor CSV</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel table-panel">
+          <div class="panel-header split">
+            <div>
+              <h2>Database Aset</h2>
+              <p>Gunakan pencarian untuk menemukan aset berdasarkan barcode, kode barang, nama, OPD, atau lokasi.</p>
+            </div>
+          </div>
+
+          <div class="filters">
+            <input id="searchInput" placeholder="Cari aset..." />
+            <select id="conditionFilter">
+              <option value="">Semua kondisi</option>
+              <option>Baik</option>
+              <option>Rusak Ringan</option>
+              <option>Rusak Berat</option>
+              <option>Hilang</option>
+              <option>Perlu Verifikasi</option>
+            </select>
+            <select id="statusFilter">
+              <option value="">Semua status</option>
+              <option>Digunakan</option>
+              <option>Idle</option>
+              <option>Dipinjamkan</option>
+              <option>Disewakan</option>
+              <option>Dalam Pemeliharaan</option>
+              <option>Diusulkan Hapus</option>
+            </select>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Barcode</th>
+                  <th>Nama Aset</th>
+                  <th>OPD</th>
+                  <th>Lokasi</th>
+                  <th>Kondisi</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="assetTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Cards (hidden on desktop) -->
+          <div id="mobileAssetCards" class="mobile-asset-cards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Scan Barcode ── -->
+    <section id="scan-section" class="page-section">
+      <div class="grid two">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Scan Barcode / QR Code</h2>
+            <p>Kamera akan mendeteksi Barcode atau QR Code secara otomatis. Jika tidak berhasil, gunakan input manual.</p>
+          </div>
+
+          <div class="scanner-box">
+            <video id="scannerVideo" muted playsinline></video>
+            <div class="scanner-frame"></div>
+          </div>
+
+          <div class="action-row">
+            <button id="startScanBtn" class="btn primary">Mulai Scan</button>
+            <button id="stopScanBtn" class="btn secondary">Stop</button>
+          </div>
+
+          <div class="manual-scan">
+            <label>
+              Input Kode Manual
+              <input id="manualBarcode" placeholder="Contoh: ASET-2026-000001" />
+            </label>
+            <button id="manualScanBtn" class="btn secondary">Identifikasi</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Hasil Identifikasi</h2>
+          </div>
+          <div id="scanResult" class="asset-detail empty">Belum ada aset yang discan.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Cetak Label ── -->
+    <section id="label-section" class="page-section">
+      <div class="panel">
+        <div class="panel-header split">
+          <div>
+            <h2>Cetak Label Aset</h2>
+            <p>Format label dapat disesuaikan (Barcode, QR Code, atau keduanya) untuk mempermudah inventarisasi fisik.</p>
+          </div>
+          <div class="label-controls">
+            <div class="format-selector-wrap">
+              <label for="labelFormatSelect">Format:</label>
+              <select id="labelFormatSelect">
+                <option value="both" selected>Barcode & QR Code (Rekomendasi)</option>
+                <option value="qrcode">QR Code Saja</option>
+                <option value="barcode">Barcode Saja</option>
+              </select>
+            </div>
+            <button id="printLabelsBtn" class="btn primary">Cetak Label</button>
+          </div>
+        </div>
+        <div id="labelContainer" class="label-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══ Bottom Navigation (Mobile) ═══ -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="bottom-nav-item active" data-target="dashboard-section" aria-label="Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="bottom-nav-item" data-target="asset-section" aria-label="Data Aset">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <span>Aset</span>
+      </button>
+      <button class="bottom-nav-item" data-target="scan-section" aria-label="Scan Barcode / QR Code">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+          <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <line x1="7" y1="12" x2="17" y2="12"/>
+        </svg>
+        <span>Scan</span>
+      </button>
+      <button class="bottom-nav-item" data-target="label-section" aria-label="Cetak Label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+        </svg>
+        <span>Label</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
