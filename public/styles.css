@@ -198,10 +198,12 @@ body {
   z-index: 199;
   opacity: 0;
   transition: opacity var(--transition);
+  pointer-events: none;
 }
 
 .sidebar-overlay.active {
   opacity: 1;
+  pointer-events: auto;
 }
 
 /* ── Mobile hamburger ── */
@@ -1129,7 +1131,7 @@ tr:hover td {
   }
 
   .sidebar-overlay {
-    display: block;
+    display: none;
   }
 
   .mobile-topbar {
