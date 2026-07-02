@@ -26,6 +26,12 @@ function required(value) {
   return value !== undefined && value !== null && String(value).trim() !== '';
 }
 
+function generateBarcodeValue() {
+  const year = new Date().getFullYear();
+  const random = crypto.randomBytes(3).toString('hex').toUpperCase();
+  return `ASET-${year}-${random}`;
+}
+
 function sanitizeAssetPayload(body, existing = {}) {
   return {
     barcode_value: existing.barcode_value,

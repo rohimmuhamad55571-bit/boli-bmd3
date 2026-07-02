@@ -1,5 +1,5 @@
 {
-  "lastAssetId": 2,
+  "lastAssetId": 3,
   "lastScanLogId": 3,
   "assets": [
     {
@@ -45,6 +45,28 @@
       "photo_url": "",
       "created_at": "2026-06-30T07:46:37.497Z",
       "updated_at": "2026-06-30T07:46:37.497Z"
+    },
+    {
+      "id": 3,
+      "barcode_value": "ASET-2026-350598",
+      "asset_code": "TEST-001",
+      "register_number": "",
+      "name": "Test Aset",
+      "category": "",
+      "brand_model": "",
+      "acquisition_date": "",
+      "acquisition_value": 0,
+      "source": "",
+      "opd": "Unit Test",
+      "location": "Gudang",
+      "room": "",
+      "responsible_person": "",
+      "condition": "Baik",
+      "status": "Digunakan",
+      "notes": "",
+      "photo_url": "",
+      "created_at": "2026-07-02T03:55:51.327Z",
+      "updated_at": "2026-07-02T03:55:51.327Z"
     }
   ],
   "scanLogs": [
